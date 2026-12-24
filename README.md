@@ -25,7 +25,7 @@
 
 ## Скачать
 
-Установщик `SysMon_Setup.exe` — на странице [Releases](../../releases/latest) или на сайте загрузки [ССЫЛКА-НА-САЙТ].
+Установщик `SysMon_Setup.exe` — на странице [Releases](../../releases/latest) или на сайте загрузки https://sysmonproject.netlify.app.
 Проверьте контрольную сумму SHA-256 из описания релиза:
 
 ```
