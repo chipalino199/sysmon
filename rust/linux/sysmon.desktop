@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SysMon
+Comment=Мониторинг, диагностика и администрирование компьютера
+Exec=sysmon
+Icon=sysmon
+Terminal=false
+Categories=System;Monitor;
+Keywords=system;monitor;cpu;ram;disk;temperature;
+StartupWMClass=SysMon

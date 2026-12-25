@@ -1,5 +1,20 @@
 # Новости SysMon
 
+## 26.12.2026 · Все файлы для скачивания
+**На сайте и в GitHub — шесть файлов SysMon 3.0**
+
+Добавлен блок «Все файлы для скачивания» на сайте и общая таблица в README GitHub: `SysMon_Setup.exe` (установщик Windows 3.0), `SysMon.exe` (портативная Windows 3.0), `SysMon-3.0.0-x86_64.AppImage` (Linux), `sysmon_3.0.0_amd64.deb` (Ubuntu 20.04+ / Debian 11+), `sysmon-3.0.0-1-x86_64.pkg.tar.zst` (Arch Linux / CachyOS) и `sysmon-linux-x86_64` (бинарник Linux). Все файлы лежат в `rust/dist/` GitHub-репозитория и в `download/` сайта, с SHA-256.
+
+## 26.12.2026 · Ubuntu / Debian и совместимость Linux
+**AppImage пересобран на Ubuntu 20.04 и добавлен .deb**
+
+Linux-бинарник и AppImage пересобраны в Ubuntu 20.04 (glibc 2.31): теперь они требуют glibc 2.30+ и работают на Ubuntu 20.04+, Debian 11+, CachyOS/Arch и других современных x86_64-дистрибутивах. Для Ubuntu и Debian добавлен пакет `sysmon_3.0.0_amd64.deb` (2,4 МБ): установка `sudo apt install ./sysmon_3.0.0_amd64.deb` или двойным щелчком, запуск из меню приложений или командой `sysmon`, удаление `sudo apt remove sysmon`. Пакет проверен установкой и удалением в чистом Ubuntu 20.04.
+
+## 26.12.2026 · Linux AppImage
+**SysMon для Linux теперь скачивается как приложение**
+
+Кнопка «Скачать для Linux» на сайте теперь отдаёт `SysMon-3.0.0-x86_64.AppImage` — готовое приложение Rust 3.0 в одном файле (4,09 МБ), пересобранное на Ubuntu 20.04 для совместимости с Ubuntu 20.04+, Debian 11+ и другими современными x86_64-дистрибутивами; для Ubuntu/Debian также доступен пакет `sysmon_3.0.0_amd64.deb`. Скачайте, разрешите запуск (`chmod +x SysMon-3.0.0-x86_64.AppImage`) и откройте двойным щелчком или командой `./SysMon-3.0.0-x86_64.AppImage`. Команда `--install` добавляет SysMon в меню приложений и `~/.local/bin`, `--uninstall` удаляет ярлык. Внутри AppImage — тот же Rust-бинарник, `.desktop`, иконка-маскот и `AppRun`; исходный бинарник `sysmon-linux-x86_64` и сборка через git остаются доступны.
+
 ## 26.12.2026 · Публикация
 **SysMon 3.0 для Windows и Linux: установщик теперь с Rust 3.0, отзывы через GitHub, QR в презентации**
 

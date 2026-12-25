@@ -8,7 +8,9 @@
 
 ## Новости
 
-- **26.12.2026 · Публикация.** SysMon 3.0 для Windows и Linux: установщик `SysMon_Setup.exe` теперь содержит **Rust-версию 3.0** (а не C++ 2.0), для Linux — бинарник `sysmon-linux-x86_64` и `git clone` + `cargo run --release`. Отзывы через GitHub Issues, ссылки на опрос/сайт/репозиторий в проекте, QR на сайт скачивания в углу каждого слайда презентации, версия 3.0 в презентации и опросе, новая иконка сайта.
+- **26.12.2026 · Все файлы.** В репозитории `rust/dist/` и на сайте — шесть файлов: `SysMon_Setup.exe`, `SysMon.exe`, `SysMon-3.0.0-x86_64.AppImage`, `sysmon_3.0.0_amd64.deb`, `sysmon-3.0.0-1-x86_64.pkg.tar.zst` (Arch/CachyOS) и `sysmon-linux-x86_64`; на сайте добавлен блок «Все файлы для скачивания» с SHA-256.
+- **26.12.2026 · Linux AppImage и .deb.** AppImage `SysMon-3.0.0-x86_64.AppImage` (4,09 МБ) пересобран на Ubuntu 20.04 (glibc 2.31) и работает на Ubuntu 20.04+, Debian 11+, CachyOS/Arch и других современных x86_64-дистрибутивах: запуск двойным щелчком или `./SysMon-3.0.0-x86_64.AppImage`, `--install` добавляет ярлык в меню приложений, `--uninstall` удаляет его. Для Ubuntu/Debian добавлен пакет `sysmon_3.0.0_amd64.deb` (2,4 МБ): `sudo apt install ./sysmon_3.0.0_amd64.deb`, запуск из меню или командой `sysmon`, удаление `sudo apt remove sysmon`. Бинарник `sysmon-linux-x86_64` и сборка через git остаются доступны.
+- **26.12.2026 · Публикация.** SysMon 3.0 для Windows и Linux: установщик `SysMon_Setup.exe` теперь содержит **Rust-версию 3.0** (а не C++ 2.0), для Linux — приложение `SysMon-3.0.0-x86_64.AppImage`, бинарник `sysmon-linux-x86_64` и `git clone` + `cargo run --release`. Отзывы через GitHub Issues, ссылки на опрос/сайт/репозиторий в проекте, QR на сайт скачивания в углу каждого слайда презентации, версия 3.0 в презентации и опросе, новая иконка сайта.
 - **26.12.2026 · Сборка для Windows.** Добавлены платформенные ветки Windows (пути `%APPDATA%\SysMon`, `Документы\SysMon`, папка «Автозагрузка», `taskkill`, сеть `sysinfo::Networks`, системный диск `%SystemDrive%`), `build.rs` с иконкой/манифестом/версией 3.0 и кросс-сборка `build_windows.sh`. Windows-exe и установщик проверены под Wine 11.23: отчёт HTML + CSV с оценкой 90, GUI запускается; нативная Windows 7/10/11 — следующий шаг проверки.
 - **26.12.2026 · Обновление 3.0.** Переписали программу на Rust с сохранением фронтенда, добавили температуру CPU на главный экран, плавный график (Catmull-Rom, фоновый сбор, ~30 к/с), новый чёрно-белый пиксельный HTML-отчёт, переработанные настройки оверлея с живым предпросмотром; 7 тестов `cargo test`, скриншоты в `docs/screenshots/`.
 - **25.12.2026 · Релиз 3.0.** Перенос на Rust (eframe/egui + sysinfo), температура, плавный график, новый отчёт и оверлей.
@@ -35,6 +37,7 @@
 ## Что нового в 3.0
 
 - **Rust-порт:** исходники в `rust/` (eframe/egui 0.27, sysinfo 0.33, chrono 0.4); фронтенд сохранён: те же шрифты Press Start 2P и Handjet, сетка, карточки-кольца, вкладки, диалоги и тосты.
+- **Linux AppImage:** `rust/dist/SysMon-3.0.0-x86_64.AppImage` — готовое приложение (`.desktop`, иконка-маскот, `AppRun`); поддерживает `--install` и `--uninstall` для интеграции в меню без прав администратора.
 - **Windows 3.0:** `rust/dist/windows/SysMon_Setup.exe` — собственный мастер установки (ярлыки, удаление через «Приложения»), внутри Rust-версия `SysMon.exe`; рядом портативный `SysMon.exe`. В exe встроены иконка, манифест и версия 3.0.0.0.
 - **Температура CPU на главном экране:** чип в шапке (`Темп. XX °C`), строка в карточке процессора, блок «Система», отчёт и журнал `history.csv`. На Linux — `/sys/class/hwmon` и `/sys/class/thermal`, на Windows — датчики `sysinfo` (ACPI/thermal zone).
 - **Плавнее:** сбор показателей и процессов идёт в фоновом потоке; кольца и оценка сглаживаются; график — плавная кривая Catmull-Rom с плавным сдвигом; кадры ограничены ~30 к/с и запрашиваются только при анимации (в Linux-тесте в простое ~7,7 % одного ядра, ~77 МБ RSS).
@@ -43,6 +46,17 @@
 - **Флаги:** `--version`, `--report` (отчёт без окна), `--overlay-settings` (сразу открыть настройки оверлея).
 
 ## Скачать
+
+Все файлы лежат в репозитории в папке `rust/dist/` и на сайте скачивания. Для Linux-бинарника, AppImage и `.deb` сборка выполнена в Ubuntu 20.04 (glibc 2.31, символы до `GLIBC_2.30`).
+
+| Платформа | Файл | Что это | Размер | SHA-256 |
+|---|---|---|---|---|
+| Windows | [`rust/dist/windows/SysMon_Setup.exe`](rust/dist/windows/SysMon_Setup.exe) | установщик 3.0 (Rust внутри, ярлыки, удаление) | 6 257 152 Б | `cb07f932ee1d14b7af439482c08aa5bfece238f80925ea817d2576fca8900bb0` |
+| Windows | [`rust/dist/windows/SysMon.exe`](rust/dist/windows/SysMon.exe) | портативная версия 3.0 | 5 423 616 Б | `150d1c50090ea8b7e05a89ceef79f7329fcf1c6d21ce4a56dd5bf83f4b04a756` |
+| Linux | [`rust/dist/SysMon-3.0.0-x86_64.AppImage`](rust/dist/SysMon-3.0.0-x86_64.AppImage) | AppImage — приложение для большинства дистрибутивов | 4 090 360 Б | `095bb53f62a4162aedc7ade6e71e01abe4b49c9d60c8c4e0eafd50d545e9c37e` |
+| Ubuntu / Debian | [`rust/dist/sysmon_3.0.0_amd64.deb`](rust/dist/sysmon_3.0.0_amd64.deb) | пакет `.deb` (Ubuntu 20.04+ / Debian 11+) | 2 465 808 Б | `29fc3ada7a34a383ee089f45e51ba08a7484cc5926fd6d3386368be3b0c3ba64` |
+| Arch / CachyOS | [`rust/dist/sysmon-3.0.0-1-x86_64.pkg.tar.zst`](rust/dist/sysmon-3.0.0-1-x86_64.pkg.tar.zst) | пакет pacman | 2 939 207 Б | `dfa6c19f27ed9b53922490738212181e217701605a94b1c313ac1121bd2a0c8f` |
+| Linux | [`rust/dist/sysmon-linux-x86_64`](rust/dist/sysmon-linux-x86_64) | обычный бинарник x86_64 (он же `rust/dist/sysmon`) | 8 044 960 Б | `32145cbc61b1c2170df6b3b331939ce0bb43329244c550155eefedb0bb66cb30` |
 
 ### Windows 7 / 10 / 11 (x86_64)
 
@@ -54,6 +68,37 @@
 Установщик создаёт ярлыки в меню «Пуск» и на рабочем столе, ставит программу в профиль пользователя (права администратора не нужны) и регистрирует удаление в «Параметры → Приложения». Цифровой подписи нет: при предупреждении SmartScreen выберите «Подробнее» → «Выполнить в любом случае». Проверка: `Get-FileHash .\SysMon_Setup.exe -Algorithm SHA256`.
 
 ### Linux x86_64
+
+Готовое приложение (AppImage): [`rust/dist/SysMon-3.0.0-x86_64.AppImage`](rust/dist/SysMon-3.0.0-x86_64.AppImage) — 4 090 360 байт, SHA-256 `095bb53f62a4162aedc7ade6e71e01abe4b49c9d60c8c4e0eafd50d545e9c37e`.
+
+Пакет для Ubuntu 20.04+ / Debian 11+: [`rust/dist/sysmon_3.0.0_amd64.deb`](rust/dist/sysmon_3.0.0_amd64.deb) — 2 465 808 байт, SHA-256 `29fc3ada7a34a383ee089f45e51ba08a7484cc5926fd6d3386368be3b0c3ba64`.
+
+```bash
+sudo apt install ./sysmon_3.0.0_amd64.deb   # или двойной щелчок по файлу
+sysmon                                      # запуск из меню приложений или терминала
+sudo apt remove sysmon                      # удаление
+```
+
+Бинарник для Linux и AppImage собраны в Ubuntu 20.04 (glibc 2.31) и требуют glibc 2.30+ (Ubuntu 20.04+, Debian 11+); проверено также на CachyOS/Arch.
+
+Пакет для Arch Linux / CachyOS: [`rust/dist/sysmon-3.0.0-1-x86_64.pkg.tar.zst`](rust/dist/sysmon-3.0.0-1-x86_64.pkg.tar.zst) — 2 939 207 байт, SHA-256 `dfa6c19f27ed9b53922490738212181e217701605a94b1c313ac1121bd2a0c8f`.
+
+```bash
+sudo pacman -U ./sysmon-3.0.0-1-x86_64.pkg.tar.zst
+sysmon
+sudo pacman -R sysmon
+```
+
+```bash
+chmod +x SysMon-3.0.0-x86_64.AppImage
+./SysMon-3.0.0-x86_64.AppImage              # запуск (или двойной щелчок)
+./SysMon-3.0.0-x86_64.AppImage --install    # ярлык в меню приложений и ~/.local/bin
+./SysMon-3.0.0-x86_64.AppImage --uninstall  # удалить ярлык и копию из ~/.local/bin
+```
+
+Для запуска AppImage нужен FUSE 2 (`libfuse2`); если FUSE недоступен, работает `./SysMon-3.0.0-x86_64.AppImage --appimage-extract-and-run`. AppImage и `.deb` собраны под glibc 2.31 (Ubuntu 20.04) и работают на Ubuntu 20.04+, Debian 11+ и большинстве современных x86_64-дистрибутивов.
+
+Сборка из исходников через git:
 
 ```bash
 # 1. Клонировать репозиторий
@@ -78,7 +123,7 @@ chmod +x rust/dist/sysmon
 ```
 
 Файл для GitHub Releases: `sysmon-linux-x86_64` (тот же бинарник), SHA-256:
-`e87045218b136047aa5dd466fdb20b5cd55b8a6ebceaf652527dc3f4c854c429`, размер 8 047 656 байт.
+`32145cbc61b1c2170df6b3b331939ce0bb43329244c550155eefedb0bb66cb30`, размер 8 044 960 байт. Основной файл для Linux — AppImage `SysMon-3.0.0-x86_64.AppImage` (SHA-256 `095bb53f62a4162aedc7ade6e71e01abe4b49c9d60c8c4e0eafd50d545e9c37e`).
 
 ### Сборка Windows-версии из исходников
 
@@ -139,7 +184,16 @@ rust/                    Rust-версия 3.0: Cargo.toml, src/, assets/, dist/
   build.rs               иконка, манифест и VERSIONINFO 3.0 для Windows-exe
   build_windows.sh       кросс-сборка Windows-exe и установщика SysMon_Setup.exe
   windows/               Setup.rc и Guide_ru.txt для установщика 3.0
+  linux/                 AppRun, sysmon.desktop, sysmon.appdata.xml для AppImage
+  build_appimage.sh      сборка Linux AppImage (appimagetool)
+  build_deb.sh           сборка .deb для Ubuntu/Debian (ar, tar, xz)
+  build_arch.sh          сборка пакета Arch/CachyOS (makepkg)
+  linux/PKGBUILD         рецепт пакета pacman
   dist/windows/          SysMon.exe и SysMon_Setup.exe (Windows x86_64, Rust 3.0)
+  dist/SysMon-3.0.0-x86_64.AppImage  готовое Linux-приложение
+  dist/sysmon-linux-x86_64  бинарник Linux x86_64 (копия dist/sysmon)
+  dist/sysmon_3.0.0_amd64.deb  пакет для Ubuntu 20.04+ / Debian 11+
+  dist/sysmon-3.0.0-1-x86_64.pkg.tar.zst  пакет для Arch Linux / CachyOS
 docs/screenshots/        скриншоты Rust-версии
 docs/windows/            примеры HTML/CSV-отчёта Windows-версии
 docs/icon.svg            иконка (пиксельный маскот SysMon)
@@ -153,7 +207,7 @@ LICENSE                  MIT
 
 - Опасные действия (завершение процесса, удаление файлов) — только после подтверждения; временные файлы — только старше 7 дней, символические ссылки пропускаются.
 - Программа не использует сеть и ничего не отправляет; отчёты и настройки остаются на компьютере.
-- Linux проверен нативно (CachyOS, X11/XWayland). Windows 3.0 проверен под Wine 11.23 (отчёт и запуск GUI); на нативной Windows 7/10/11 сборку, мастер установки и удаление ещё предстоит прогнать. Установщик и exe не подписаны — возможен SmartScreen.
+- Linux проверен нативно (CachyOS, X11/XWayland); Linux-бинарник и AppImage пересобраны в Ubuntu 20.04 (glibc 2.31, символы до GLIBC_2.30). AppImage проверен: `--version`, `--report`, `--install`/`--uninstall` во временном HOME. Пакет `sysmon_3.0.0_amd64.deb` установлен и удалён через `dpkg` в чистом Ubuntu 20.04 (bwrap), `sysmon --version` работает. Пакет `sysmon-3.0.0-1-x86_64.pkg.tar.zst` проверен `pacman -Qip` и `bsdtar -tf`. Windows 3.0 проверен под Wine 11.23 (отчёт и запуск GUI); на нативной Windows 7/10/11 сборку, мастер установки и удаление ещё предстоит прогнать. Установщик и exe не подписаны — возможен SmartScreen.
 - Завершение процессов: Linux — `kill -TERM`, Windows — `taskkill /F`; для чужих процессов могут понадобиться права.
 - Температура на Windows зависит от доступных датчиков ACPI/thermal zone; если их нет — «—».
 - Значения FPS и производных в оверлее без перехвата кадров недоступны (показывают «—»).

@@ -17,6 +17,14 @@ build.rs          встраивание иконки, манифеста и VER
 build_windows.sh  кросс-сборка Windows-exe и установщика SysMon_Setup.exe на Linux
 windows/          Setup.rc и Guide_ru.txt для установщика 3.0
 dist/sysmon       готовый бинарник x86_64 Linux
+dist/SysMon-3.0.0-x86_64.AppImage  готовое Linux-приложение (AppImage)
+linux/            AppRun, sysmon.desktop, sysmon.appdata.xml, copyright для AppImage и .deb
+build_appimage.sh сборка Linux AppImage (нужен appimagetool)
+build_deb.sh      сборка Debian/Ubuntu-пакета sysmon_3.0.0_amd64.deb (ar + tar + xz)
+build_arch.sh     сборка пакета Arch/CachyOS sysmon-3.0.0-1-x86_64.pkg.tar.zst (makepkg)
+linux/PKGBUILD    рецепт пакета Arch Linux / CachyOS
+dist/sysmon_3.0.0_amd64.deb  готовый пакет для Ubuntu 20.04+ / Debian 11+
+dist/sysmon-3.0.0-1-x86_64.pkg.tar.zst  готовый пакет pacman для Arch/CachyOS
 dist/windows/     SysMon.exe и SysMon_Setup.exe (Rust 3.0, Windows x86_64)
 ```
 
@@ -28,6 +36,51 @@ cargo test              # 7 модульных тестов
 cargo build --release   # бинарник target/release/sysmon
 ./dist/sysmon           # готовый бинарник из архива
 ```
+
+## Приложение для Linux (AppImage)
+
+Готовый файл `dist/SysMon-3.0.0-x86_64.AppImage` — одно приложение для Linux x86_64:
+
+```bash
+chmod +x SysMon-3.0.0-x86_64.AppImage
+./SysMon-3.0.0-x86_64.AppImage              # запуск
+./SysMon-3.0.0-x86_64.AppImage --install    # ярлык в меню приложений и ~/.local/bin
+./SysMon-3.0.0-x86_64.AppImage --uninstall  # удалить ярлык (настройки и отчёты остаются)
+```
+
+Пересборка AppImage (нужен `appimagetool-x86_64.AppImage`):
+
+```bash
+APPIMAGETOOL=/путь/к/appimagetool-x86_64.AppImage ./build_appimage.sh
+# → dist/SysMon-3.0.0-x86_64.AppImage
+```
+
+## Пакет для Ubuntu / Debian (.deb)
+
+Готовый `dist/sysmon_3.0.0_amd64.deb` (2,4 МБ) ставит `/usr/bin/sysmon`, ярлык в меню
+приложений и иконку; зависимости — стандартные библиотеки X11/Wayland/OpenGL и glibc 2.30+:
+
+```bash
+sudo apt install ./dist/sysmon_3.0.0_amd64.deb   # или двойной щелчок по файлу
+sysmon                                            # запуск из терминала / меню приложений
+sudo apt remove sysmon                            # удаление
+```
+
+Пересборка пакета: `./build_deb.sh` (нужны `dist/sysmon`, `ar`, `tar`, `xz`). Бинарник
+для Linux и AppImage собран в Ubuntu 20.04 (glibc 2.31), поэтому работает на Ubuntu 20.04+,
+Debian 11+ и других современных x86_64-дистрибутивах.
+
+## Пакет для Arch Linux / CachyOS (.pkg.tar.zst)
+
+Готовый `dist/sysmon-3.0.0-1-x86_64.pkg.tar.zst` (2,8 МБ):
+
+```bash
+sudo pacman -U ./dist/sysmon-3.0.0-1-x86_64.pkg.tar.zst
+sysmon                         # запуск из меню приложений или терминала
+sudo pacman -R sysmon          # удаление
+```
+
+Пересборка: `./build_arch.sh` (нужны `makepkg`/pacman и ImageMagick/GraphicsMagick).
 
 ## Сборка для Windows
 

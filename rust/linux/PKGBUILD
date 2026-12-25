@@ -1,0 +1,16 @@
+pkgname=sysmon
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="SysMon — мониторинг, диагностика и администрирование компьютера"
+arch=('x86_64')
+url="https://sysmonproject.netlify.app"
+license=('MIT')
+depends=('glibc>=2.30' 'gcc-libs' 'libx11' 'libxcursor' 'libxrandr' 'libxi' 'libxkbcommon' 'libxkbcommon-x11' 'wayland' 'libglvnd' 'mesa')
+options=('!strip' '!debug')
+package() {
+    install -Dm755 "$startdir/sysmon" "$pkgdir/usr/bin/sysmon"
+    install -Dm644 "$startdir/sysmon.desktop" "$pkgdir/usr/share/applications/sysmon.desktop"
+    install -Dm644 "$startdir/sysmon.appdata.xml" "$pkgdir/usr/share/metainfo/sysmon.appdata.xml"
+    install -Dm644 "$startdir/sysmon.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/sysmon.png"
+    install -Dm644 "$startdir/copyright" "$pkgdir/usr/share/licenses/sysmon/LICENSE"
+}

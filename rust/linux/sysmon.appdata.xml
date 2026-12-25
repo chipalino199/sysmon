@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>sysmon</id>
+  <name>SysMon</name>
+  <summary>Мониторинг, диагностика и администрирование компьютера</summary>
+  <description>
+    <p>SysMon показывает процессор, память, диск, температуру CPU и процессы, ставит оценку от 0 до 100, даёт советы и сохраняет отчёты HTML + CSV.</p>
+  </description>
+  <launchable type="desktop-id">sysmon.desktop</launchable>
+  <url type="homepage">https://sysmonproject.netlify.app</url>
+  <provides>
+    <binary>sysmon</binary>
+  </provides>
+  <releases>
+    <release version="3.0.0" date="2026-12-26"/>
+  </releases>
+</component>

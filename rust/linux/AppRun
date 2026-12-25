@@ -1,0 +1,45 @@
+#!/bin/sh
+# Запуск SysMon из AppImage; --install добавляет ярлык в меню приложений,
+# --uninstall удаляет ярлык и копию AppImage из ~/.local/bin.
+set -eu
+HERE="$(dirname "$(readlink -f "$0")")"
+APP="SysMon-3.0.0-x86_64.AppImage"
+
+if [ "${1:-}" = "--install" ]; then
+    SRC="${APPIMAGE:-$0}"
+    DEST="$HOME/.local/bin/$APP"
+    mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" \
+        "$HOME/.local/share/icons/hicolor/256x256/apps"
+    cp -f "$SRC" "$DEST"
+    chmod +x "$DEST"
+    cp -f "$HERE/sysmon.png" "$HOME/.local/share/icons/hicolor/256x256/apps/sysmon.png"
+    cat > "$HOME/.local/share/applications/sysmon.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=SysMon
+Comment=Мониторинг, диагностика и администрирование компьютера
+Exec=$DEST
+Icon=sysmon
+Terminal=false
+Categories=System;Monitor;
+Keywords=system;monitor;cpu;ram;disk;temperature;
+StartupWMClass=SysMon
+DESKTOP
+    command -v update-desktop-database >/dev/null 2>&1 && \
+        update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+    echo "SysMon установлен: $DEST"
+    echo "Ярлык «SysMon» добавлен в меню приложений."
+    exit 0
+fi
+
+if [ "${1:-}" = "--uninstall" ]; then
+    rm -f "$HOME/.local/bin/$APP" \
+        "$HOME/.local/share/applications/sysmon.desktop" \
+        "$HOME/.local/share/icons/hicolor/256x256/apps/sysmon.png"
+    command -v update-desktop-database >/dev/null 2>&1 && \
+        update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+    echo "SysMon удалён из меню и ~/.local/bin (настройки и отчёты не тронуты)."
+    exit 0
+fi
+
+exec "$HERE/usr/bin/sysmon" "$@"
