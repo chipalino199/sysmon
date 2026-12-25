@@ -1,0 +1,31 @@
+1 ICON "sysmon.ico"
+201 RCDATA "PressStart2P.ttf"
+202 RCDATA "Handjet.ttf"
+1 24 "app.manifest"
+101 RCDATA "SysMon.exe"
+102 RCDATA "Guide_ru.txt"
+1 VERSIONINFO
+FILEVERSION 3,0,0,0
+PRODUCTVERSION 3,0,0,0
+FILEOS 0x4L
+FILETYPE 0x1L
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "SysMon"
+      VALUE "FileDescription", "SysMon installer"
+      VALUE "FileVersion", "3.0.0.0"
+      VALUE "InternalName", "SysMon_Setup"
+      VALUE "LegalCopyright", "SysMon 3.0"
+      VALUE "OriginalFilename", "SysMon_Setup.exe"
+      VALUE "ProductName", "SysMon"
+      VALUE "ProductVersion", "3.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

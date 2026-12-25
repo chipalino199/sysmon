@@ -90,14 +90,31 @@ pub fn config_dir() -> PathBuf {
             return PathBuf::from(p);
         }
     }
-    let base = std::env::var("XDG_CONFIG_HOME")
-        .ok()
-        .filter(|s| !s.is_empty())
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into())).join(".config")
-        });
-    base.join("sysmon")
+    // Windows: %APPDATA%\SysMon (как в C++-версии 2.0), Linux: ~/.config/sysmon.
+    #[cfg(windows)]
+    {
+        let base = std::env::var("APPDATA")
+            .ok()
+            .filter(|s| !s.is_empty())
+            .map(PathBuf::from)
+            .unwrap_or_else(|| {
+                PathBuf::from(std::env::var("USERPROFILE").unwrap_or_else(|_| ".".into()))
+                    .join("AppData")
+                    .join("Roaming")
+            });
+        base.join("SysMon")
+    }
+    #[cfg(not(windows))]
+    {
+        let base = std::env::var("XDG_CONFIG_HOME")
+            .ok()
+            .filter(|s| !s.is_empty())
+            .map(PathBuf::from)
+            .unwrap_or_else(|| {
+                PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into())).join(".config")
+            });
+        base.join("sysmon")
+    }
 }
 
 pub fn settings_path() -> PathBuf {

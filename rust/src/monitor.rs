@@ -252,11 +252,13 @@ fn components_temps(comps: &Components) -> (Option<f64>, Option<f64>, Option<f64
     let mut cpu: Option<f64> = None;
     let mut disk: Option<f64> = None;
     let mut gpu: Option<f64> = None;
+    let mut any: Option<f64> = None;
     for c in comps.list() {
         let Some(t) = c.temperature() else {
             continue;
         };
         let t = t as f64;
+        any = Some(any.map_or(t, |x: f64| x.max(t)));
         let l = c.label().to_ascii_lowercase();
         if l.contains("coretemp")
             || l.contains("k10temp")
@@ -282,9 +284,14 @@ fn components_temps(comps: &Components) -> (Option<f64>, Option<f64>, Option<f64
             gpu = Some(gpu.map_or(t, |x: f64| x.max(t)));
         }
     }
+    // На Windows датчики называются иначе (ACPI/thermal zone) — берём максимум как температуру CPU.
+    if cpu.is_none() {
+        cpu = any;
+    }
     (cpu, disk, gpu)
 }
 
+#[cfg(target_os = "linux")]
 fn read_net_bytes() -> Option<(u64, u64)> {
     let text = fs::read_to_string("/proc/net/dev").ok()?;
     let mut rx = 0u64;
@@ -306,6 +313,21 @@ fn read_net_bytes() -> Option<(u64, u64)> {
             rx = rx.saturating_add(cols[0].parse().unwrap_or(0));
             tx = tx.saturating_add(cols[8].parse().unwrap_or(0));
         }
+    }
+    Some((rx, tx))
+}
+
+#[cfg(not(target_os = "linux"))]
+fn read_net_bytes(nets: &sysinfo::Networks) -> Option<(u64, u64)> {
+    let mut rx = 0u64;
+    let mut tx = 0u64;
+    for (name, data) in nets.list() {
+        let n = name.to_ascii_lowercase();
+        if n.contains("loopback") || n.contains("isatap") || n.contains("teredo") {
+            continue;
+        }
+        rx = rx.saturating_add(data.total_received());
+        tx = tx.saturating_add(data.total_transmitted());
     }
     Some((rx, tx))
 }
@@ -332,6 +354,7 @@ fn read_battery() -> (Option<u8>, bool) {
     (cap, on_ac)
 }
 
+#[cfg(not(windows))]
 pub fn autostart_dir() -> PathBuf {
     let base = std::env::var("XDG_CONFIG_HOME")
         .ok()
@@ -343,6 +366,21 @@ pub fn autostart_dir() -> PathBuf {
     base.join("autostart")
 }
 
+#[cfg(windows)]
+pub fn autostart_dir() -> PathBuf {
+    let base = std::env::var("APPDATA")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("."));
+    base.join("Microsoft")
+        .join("Windows")
+        .join("Start Menu")
+        .join("Programs")
+        .join("Startup")
+}
+
+#[cfg(not(windows))]
 fn load_autostart() -> Vec<AutoItem> {
     let mut out = Vec::new();
     let dir = autostart_dir();
@@ -393,6 +431,55 @@ fn load_autostart() -> Vec<AutoItem> {
     out
 }
 
+/// Windows: папка «Автозагрузка» (Startup). Отключённые элементы получают суффикс .disabled.
+#[cfg(windows)]
+fn load_autostart() -> Vec<AutoItem> {
+    let mut out = Vec::new();
+    let dir = autostart_dir();
+    let Ok(rd) = fs::read_dir(&dir) else {
+        return out;
+    };
+    for e in rd.flatten() {
+        let p = e.path();
+        if !p.is_file() {
+            continue;
+        }
+        let fname = p
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("Программа")
+            .to_string();
+        let low = fname.to_ascii_lowercase();
+        let (real_name, enabled) = if let Some(base) = low.strip_suffix(".disabled") {
+            (fname[..base.len()].to_string(), false)
+        } else {
+            (fname.clone(), true)
+        };
+        let ext = Path::new(&real_name)
+            .extension()
+            .and_then(|s| s.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !matches!(ext.as_str(), "lnk" | "exe" | "bat" | "cmd" | "vbs" | "url") {
+            continue;
+        }
+        let name = Path::new(&real_name)
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("Программа")
+            .to_string();
+        out.push(AutoItem {
+            name,
+            cmd: p.to_string_lossy().to_string(),
+            enabled,
+            path: p,
+        });
+    }
+    out.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    out
+}
+
+#[cfg(not(windows))]
 pub fn set_autostart_enabled(item: &AutoItem, on: bool) -> bool {
     let Ok(text) = fs::read_to_string(&item.path) else {
         return false;
@@ -413,6 +500,24 @@ pub fn set_autostart_enabled(item: &AutoItem, on: bool) -> bool {
     let mut out = lines.join("\n");
     out.push('\n');
     fs::write(&item.path, out).is_ok()
+}
+
+#[cfg(windows)]
+pub fn set_autostart_enabled(item: &AutoItem, on: bool) -> bool {
+    let cur = item.path.to_string_lossy().to_string();
+    let low = cur.to_ascii_lowercase();
+    let (target, from) = if on {
+        if let Some(base) = low.strip_suffix(".disabled") {
+            (PathBuf::from(&cur[..base.len()]), item.path.clone())
+        } else {
+            return true;
+        }
+    } else if low.ends_with(".disabled") {
+        return true;
+    } else {
+        (PathBuf::from(format!("{cur}.disabled")), item.path.clone())
+    };
+    fs::rename(&from, &target).is_ok()
 }
 
 #[cfg(target_os = "linux")]
@@ -445,12 +550,20 @@ pub fn start_worker(
             let mut comps = Components::new_with_refreshed_list();
             let mut disks = Disks::new_with_refreshed_list();
             let mut net_prev: Option<(u64, u64, Instant)> = None;
+            #[cfg(not(target_os = "linux"))]
+            let mut nets = sysinfo::Networks::new_with_refreshed_list();
             let mut tick: u64 = 0;
-            let host = System::host_name().unwrap_or_else(|| "Linux".into());
+            let host = System::host_name().unwrap_or_else(|| "Компьютер".into());
             let os = System::name()
                 .filter(|s| !s.trim().is_empty())
                 .or_else(|| System::long_os_version().filter(|s| !s.trim().is_empty()))
-                .unwrap_or_else(|| "Linux".into());
+                .unwrap_or_else(|| {
+                    if cfg!(windows) {
+                        "Windows".into()
+                    } else {
+                        "Linux".into()
+                    }
+                });
             std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
             while !stop.load(Ordering::Relaxed) {
                 let round_start = Instant::now();
@@ -485,8 +598,20 @@ pub fn start_worker(
                 } else {
                     0.0
                 };
-                // диск: корень "/" или первый подходящий
+                // диск: системный (Windows — %SystemDrive%\, Linux — "/") или первый подходящий
                 let mut chosen = None;
+                #[cfg(windows)]
+                {
+                    let sysdrive = std::env::var("SystemDrive").unwrap_or_else(|_| "C:".into());
+                    for d in disks.list() {
+                        let mp = d.mount_point().to_string_lossy().to_ascii_lowercase();
+                        if d.total_space() > 0 && mp.starts_with(&sysdrive.to_ascii_lowercase()) {
+                            chosen = Some(d);
+                            break;
+                        }
+                    }
+                }
+                #[cfg(not(windows))]
                 for d in disks.list() {
                     if d.mount_point() == Path::new("/") && d.total_space() > 0 {
                         chosen = Some(d);
@@ -511,7 +636,11 @@ pub fn start_worker(
                     };
                     m.disk_name = d.mount_point().to_string_lossy().to_string();
                 } else {
-                    m.disk_name = "/".into();
+                    m.disk_name = if cfg!(windows) {
+                        "C:\\".into()
+                    } else {
+                        "/".into()
+                    };
                 }
                 let (mut tc, mut td, mut tg) = components_temps(&comps);
                 let (sc, sd, sg) = read_sysfs_temps();
@@ -539,7 +668,13 @@ pub fn start_worker(
                 let (bat, ac) = read_battery();
                 m.battery = bat;
                 m.on_ac = ac;
-                if let Some((rx, tx)) = read_net_bytes() {
+                #[cfg(not(target_os = "linux"))]
+                nets.refresh(true);
+                #[cfg(target_os = "linux")]
+                let net_bytes = read_net_bytes();
+                #[cfg(not(target_os = "linux"))]
+                let net_bytes = read_net_bytes(&nets);
+                if let Some((rx, tx)) = net_bytes {
                     let now = Instant::now();
                     if let Some((prx, ptx, pt)) = net_prev {
                         let dt = now.duration_since(pt).as_secs_f64();
@@ -656,6 +791,15 @@ pub fn reports_dir() -> PathBuf {
             return PathBuf::from(p);
         }
     }
+    #[cfg(windows)]
+    {
+        // Windows: %USERPROFILE%\Documents\SysMon (как в C++-версии 2.0).
+        let prof = PathBuf::from(std::env::var("USERPROFILE").unwrap_or_else(|_| ".".into()));
+        let docs = prof.join("Documents");
+        let docs = if docs.exists() { docs } else { prof };
+        return docs.join("SysMon");
+    }
+    #[allow(unreachable_code)]
     let home = PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into()));
     let mut docs: Option<PathBuf> = None;
     if let Ok(cfg) = fs::read_to_string(home.join(".config/user-dirs.dirs")) {
