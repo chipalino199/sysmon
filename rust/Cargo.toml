@@ -1,0 +1,15 @@
+[package]
+name = "sysmon"
+version = "3.0.0"
+edition = "2021"
+description = "SysMon — мониторинг, диагностика и администрирование компьютера (Rust-порт)"
+
+[dependencies]
+eframe = { version = "0.27.2", default-features = false, features = ["glow", "x11", "wayland", "default_fonts"] }
+sysinfo = "0.33.1"
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+strip = true

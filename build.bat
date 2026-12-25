@@ -23,7 +23,7 @@ windres -O coff -i SysMon.rc -o ..\bin\SysMon_res.o
 if errorlevel 1 (popd & echo Ошибка windres & pause & exit /b 1)
 popd
 echo [2/4] Сборка SysMon.exe...
-g++ -std=c++17 -O2 -s -mwindows -static -finput-charset=UTF-8 -fexec-charset=UTF-8 src\SysMon.cpp bin\SysMon_res.o -o bin\SysMon.exe -lgdiplus -lgdi32 -lmsimg32 -lshell32 -lpsapi -lpdh -ladvapi32 -luser32 -lole32 -luuid
+g++ -std=c++17 -O2 -s -mwindows -static -finput-charset=UTF-8 -fexec-charset=UTF-8 src\SysMon.cpp bin\SysMon_res.o -o bin\SysMon.exe -lgdiplus -lgdi32 -lmsimg32 -lshell32 -lpsapi -lpdh -ladvapi32 -lwinhttp -luser32 -lole32 -luuid
 if errorlevel 1 (echo Ошибка сборки SysMon.exe & pause & exit /b 1)
 echo [3/4] Ресурсы установщика...
 pushd res
